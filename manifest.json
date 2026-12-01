@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.elwoodradley.window-lens",
+  "name": "Window Lens",
+  "version": "0.2.1",
+  "author": "elwoodradley",
+  "license": "MIT",
+  "description": "Focused window title for the apps you pick, with the \" - AppName\" suffix trimmed. Click for the full title, app class, workspace and file path; pick apps from a built-in Apps tab.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Window Lens",
+    "description": "Focused window title for apps you pick; click for the file's full path, right-click to choose apps.",
+    "category": "Compositor",
+    "allowMultiple": false,
+    "defaultSection": "left",
+    "defaults": {
+      "apps": "xournalpp",
+      "allApps": false,
+      "showIdleIcon": true,
+      "stripSuffix": true,
+      "maxWidth": 280
+    },
+    "schema": [
+      {
+        "key": "apps",
+        "type": "string",
+        "label": "Apps to show (comma-separated)",
+        "description": "Easier from the widget: right-click it and use the Apps tab. Part of the app class is enough; capitals don't matter.",
+        "defaultValue": "xournalpp"
+      },
+      {
+        "key": "allApps",
+        "type": "boolean",
+        "label": "Show for every app",
+        "defaultValue": false
+      },
+      {
+        "key": "showIdleIcon",
+        "type": "boolean",
+        "label": "Show icon when no listed app is focused",
+        "defaultValue": true
+      },
+      {
+        "key": "stripSuffix",
+        "type": "boolean",
+        "label": "Trim the \" - AppName\" suffix",
+        "defaultValue": true
+      },
+      {
+        "key": "maxWidth",
+        "type": "integer",
+        "label": "Maximum label width (px)",
+        "min": 80,
+        "max": 800,
+        "step": 20,
+        "defaultValue": 280
+      }
+    ]
+  }
+}
