@@ -7,6 +7,17 @@ apps you choose, with the trailing " - AppName" trimmed. Click it for a card
 with the full title, app class, workspace, and the full path of the file the
 window is showing, with buttons to copy the path or open its folder.
 
+### When nothing listed is focused
+
+![The Window Lens eye icon in the Omarchy bar, ringed and enlarged](docs/idle-eye.png)
+
+When the focused window isn't one of your listed apps (or nothing is focused),
+Window Lens shrinks to a small, dimmed eye next to your workspaces, so it stays
+out of the way but is always there to click. **Click** it for details on
+whatever window is focused, including a switch to start showing that app's
+title. **Right-click** it to open the Apps tab and pick apps. Don't want the
+eye? Turn it off in the Apps tab.
+
 ## Install
 
 ```bash
