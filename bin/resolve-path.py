@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Best-effort lookup of the file a window is showing.
 
-Usage: resolve-path.py <pid> <window-title> <app-class>
+Usage: resolve-path.py <pid>   (stdin: one JSON line {"title", "class"})
+
+The title and class come over stdin, not argv, so they never appear in
+/proc/<pid>/cmdline where other local users could read them.
 
 Prints one JSON object: {"path", "source", "cwd"}. Reads only local data:
 /proc/<pid>/{fd,cmdline,cwd} and ~/.local/share/recently-used.xbel. Never
@@ -133,10 +136,25 @@ def from_recent(names, app_class):
     return best
 
 
+def read_request():
+    try:
+        line = sys.stdin.readline(16384)
+        o = json.loads(line) if line.strip() else {}
+    except (OSError, ValueError):
+        return "", ""
+    if not isinstance(o, dict):
+        return "", ""
+    title, app_class = o.get("title", ""), o.get("class", "")
+    title = title[:1024] if isinstance(title, str) else ""
+    app_class = app_class[:256] if isinstance(app_class, str) else ""
+    return title, app_class
+
+
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 2:
         out()
-    pid_s, title, app_class = sys.argv[1], sys.argv[2][:1024], sys.argv[3][:256]
+    pid_s = sys.argv[1]
+    title, app_class = read_request()
     if not pid_s.isdigit() or not (1 < int(pid_s) < 4194304):
         out()
     pid = int(pid_s)

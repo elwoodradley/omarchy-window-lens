@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.elwoodradley.window-lens",
   "name": "Window Lens",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": "elwoodradley",
   "license": "MIT",
   "description": "Focused window title for the apps you pick, with the \" - AppName\" suffix trimmed. Click for the full title, app class, workspace and file path; pick apps from a built-in Apps tab.",

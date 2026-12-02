@@ -110,11 +110,27 @@ Panel {
     save({ apps: Model.serializeAllowlist(list), allApps: all === true })
   }
 
+  // The value goes over stdin, never argv, so titles and paths don't show
+  // up in /proc/<pid>/cmdline for other local users.
   function copy(text) {
     var value = String(text || "")
     if (value === "") return
-    // Passed as argv, never through a shell.
-    Quickshell.execDetached(["wl-copy", "--", value])
+    copyProc.running = false
+    copyProc.pending = value
+    copyProc.running = true
+  }
+
+  Process {
+    id: copyProc
+    property string pending: ""
+    command: ["wl-copy"]
+    stdinEnabled: true
+    onStarted: {
+      write(pending)
+      pending = ""
+      stdinEnabled = false   // closes stdin so wl-copy sees EOF
+    }
+    onRunningChanged: if (!running) stdinEnabled = true
   }
 
   function openFolder(path) {
@@ -132,8 +148,12 @@ Panel {
         var info = Model.parseWindow(String(text || "").substring(0, 65536))
         root.windowInfo = info
         if (info && info.pid > 0) {
-          resolveProc.command = ["python3", "-I", root.pluginDir + "/bin/resolve-path.py",
-            String(info.pid), info.title || (root.snapshot ? root.snapshot.title : ""), info.appClass]
+          // Only the pid goes in argv; title and class go over stdin.
+          resolveProc.command = ["python3", "-I", root.pluginDir + "/bin/resolve-path.py", String(info.pid)]
+          resolveProc.request = JSON.stringify({
+            title: info.title || (root.snapshot ? root.snapshot.title : ""),
+            "class": info.appClass
+          }) + "\n"
           resolveProc.running = true
         } else {
           root.resolving = false
@@ -145,6 +165,14 @@ Panel {
 
   Process {
     id: resolveProc
+    property string request: ""
+    stdinEnabled: true
+    onStarted: {
+      write(request)
+      request = ""
+      stdinEnabled = false
+    }
+    onRunningChanged: if (!running) stdinEnabled = true
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {

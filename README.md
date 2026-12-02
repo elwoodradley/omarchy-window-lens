@@ -68,6 +68,10 @@ files it was launched with (`/proc/<pid>/cmdline`), and the app's entries in
 and makes no network requests. If nothing matches, the card shows the app's
 working folder instead.
 
+Window titles and copied text are passed to `resolve-path.py` and `wl-copy`
+over stdin, never as command-line arguments, so they don't appear in
+`/proc/<pid>/cmdline` where other local accounts could read them.
+
 ## Clicks
 
 Left-click opens the card on Details, right-click on Apps. In the card: Esc
